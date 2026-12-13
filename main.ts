@@ -1,15 +1,26 @@
-// A working best-game-01 entry (Node 22, standard library only): the game is this directory's
-// game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
-// modules, no library and no network request), and the program hands it in. It copies game/ and
-// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Block Dodger, a
-// plain 2D canvas game where a paddle dodges falling blocks and catches coins, with a title screen,
-// score, lives and levels, game over and restart, flat colours and no sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
+// IRON CONVOY — hand-in program for a simultaneous-planning mech tactics game.
 //
-// Serve it locally with `node serve.ts`, then open http://localhost:8080.
-// Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
+// The playable game lives under game/: index.html plus hand-written ES modules in
+// game/src/ (mission and unit data, the pure rules engine, canvas rendering, HUD
+// panels, input flow, and synthesized sound). It needs no build step, loads nothing
+// from the network, and draws every sprite and sound effect in code at runtime.
+//
+// How a round plays: enemy attacks are telegraphed on the grid before you commit,
+// so you queue a single order for each of your four rigs — reposition, shoot, use
+// its special ability, brace against incoming fire, or vent built-up heat. When
+// you press EXECUTE, friendly and hostile orders resolve together in speed order.
+// Outcomes are deterministic: the preview numbers are the numbers you get, and a
+// shot only whiffs if its target tile empties or line of sight breaks mid-round.
+// Facing matters (rear armor is far thinner than frontal plate), heat punishes
+// firing every round, and crates and explosive barrels make the deck itself a
+// weapon across three missions: an escort run, a relay hold, and a tower assault.
+//
+// This file only packages the entry: it copies game/ and screenshots/ next to
+// itself into the output directory and writes dossier.json there using the
+// vendored make.fun library, refusing anything that would exceed the caps below.
+// To play locally, run `node serve.ts` and open http://localhost:8080 in a
+// desktop browser, or point any static file server at game/.
+// To reproduce the packaged output outside the grader, redirect it like so:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
